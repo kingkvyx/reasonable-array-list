@@ -8,14 +8,11 @@ ArrayList.len can be decreased freely without issue.
 
 ## how-to
 
-make sure to define `RAL\_IMPLEMENTATION` before you include the library. this is necessary because this is a header-only library.  
+make sure to define `RAL_IMPLEMENTATION` before you include the library. this is necessary because this is a header-only library.  
 
 ```C
-
-\#define RAL\_IMPLEMENTATION
-
-\#include "ral.h"
-
+#define RAL_IMPLEMENTATION
+#include "ral.h"
 ```
 
 look at example-usage.c to learn how to use the library.
@@ -24,15 +21,10 @@ look at example-usage.c to learn how to use the library.
 
 ## functions
 
-ArrayList Ral\_init(uint16\_t type\_size)  
-
-void Ral\_deinit(ArrayList\* p\_list)  
-
-void Ral\_append(ArrayList\* p\_list, void \*value)  
-
-void Ral\_insert(ArrayList\* p\_list, void \*value, uint32\_t index)  
-
-void Ral\_remove(ArrayList\* p\_list, uint32\_t index)  
-
-void Ral\_remove\_retain\_order(ArrayList \*list, uint32\_t index)  
+ArrayList Ral_init(uint16_t type_size)  
+void Ral_deinit(ArrayList* p_list)  
+void Ral_append(ArrayList* p_list, void *value)  
+void Ral_insert(ArrayList* p_list, void *value, uint32_t index)  
+void Ral_remove(ArrayList* p_list, uint32_t index)  
+void Ral_remove_retain_order(ArrayList *list, uint32_t index)  
 
