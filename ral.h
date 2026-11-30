@@ -1,9 +1,7 @@
  /*
         things to consider (for the developer)
-    make this a header-only library.
     github.com/nothings/stb/blob/master/docs/stb_howto.txt.
-    consider changing naming conventions again. mainly types (ArrayList -> Array_List).
-    it would probably be more performant to pass the ArrayList to functions by value.
+    it would probably be more performant to pass the Array_List to functions by value.
     callbacks for when reallocations need to happen, in case the user's pointers would
     be invalidated.
     consider renaming to RDA (Reasonable Dynamic Array)
@@ -12,13 +10,12 @@
         "dynamic array" is more commonly said. it's not wrong, but you don't intuit
         that linked list is an alternative.
     consider renaming Ral_init to Ral_create
+    consider renaming Array_List.items to .array or .ptr
 
         things to consider for a less simple arraylist lib
     multithread-ready!
     don't check capacity every time
     how to use custom allocators
-    consider using slices for the ptr and len
-        on second thought, probably don't do this
     don't start with a page already allocated
     make functions work with normal arrays / any array, not just managed ones?
     make something that will automatically append/insert without branching the maximum number of times before using a branch
@@ -36,16 +33,16 @@ typedef struct {
     uint32_t len;
     uint16_t type_size;
     uint8_t capacity; /* the log2 of the number of allocated pages */
-} ArrayList;
+} Array_List;
 
 extern const uint32_t page_size;
 
-ArrayList Ral_init(uint16_t type_size);
-void Ral_deinit(ArrayList* p_list);
-void Ral_append(ArrayList* p_list, void* value);
-void Ral_insert(ArrayList* p_list, void* value, uint32_t index);
-void Ral_remove(ArrayList* p_list, uint32_t index);
-void Ral_remove_retain_order(ArrayList* p_list, uint32_t index);
+Array_List Ral_init(uint16_t type_size);
+void Ral_deinit(Array_List* p_list);
+void Ral_append(Array_List* p_list, void* value);
+void Ral_insert(Array_List* p_list, void* value, uint32_t index);
+void Ral_remove(Array_List* p_list, uint32_t index);
+void Ral_remove_retain_order(Array_List* p_list, uint32_t index);
 
 #ifdef RAL_IMPLEMENTATION
 
@@ -54,8 +51,8 @@ const uint32_t page_size = 4096;
 /*
     create list
 */
-ArrayList Ral_init(uint16_t type_size) {
-    ArrayList list;
+Array_List Ral_init(uint16_t type_size) {
+    Array_List list;
     list.items = malloc(page_size);
     list.len = 0;
     list.capacity = 0;
@@ -68,7 +65,7 @@ ArrayList Ral_init(uint16_t type_size) {
     free a list's memory allocations
     do not use that list afterwards unless you use Ral_init first
 */
-void Ral_deinit(ArrayList* p_list) {
+void Ral_deinit(Array_List* p_list) {
     free(p_list->items);
 
     /* do stuff to prevent you from accidentally trying
@@ -76,8 +73,8 @@ void Ral_deinit(ArrayList* p_list) {
     memset(p_list, 0, 16);
 }
 
-void Ral__grow_if_full(ArrayList* p_list) {
-    ArrayList list = *p_list;
+void Ral__grow_if_full(Array_List* p_list) {
+    Array_List list = *p_list;
     if (list.len * list.type_size == page_size << list.capacity) {
         void* new_memory = malloc(page_size << (list.capacity + 1));
         memcpy(new_memory, list.items, page_size << list.capacity);
@@ -91,7 +88,7 @@ void Ral__grow_if_full(ArrayList* p_list) {
     adds an element to the list.
     O(1)
 */
-void Ral_append(ArrayList* p_list, void* value) {
+void Ral_append(Array_List* p_list, void* value) {
     uint16_t type_size;
     uint8_t* new_index;
     type_size = p_list->type_size;
@@ -108,7 +105,7 @@ void Ral_append(ArrayList* p_list, void* value) {
     adds an element into the list at the given index after moving succeeding elements forward
     O(n)
 */
-void Ral_insert(ArrayList* p_list, void* value, uint32_t index) {
+void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
     uint16_t type_size = p_list->type_size;
     uint8_t *insertion_point;
 
@@ -126,7 +123,7 @@ void Ral_insert(ArrayList* p_list, void* value, uint32_t index) {
     does not retain order.
     O(1)
 */
-void Ral_remove(ArrayList* p_list, uint32_t index) {
+void Ral_remove(Array_List* p_list, uint32_t index) {
     uint16_t type_size = p_list->type_size;
     uint8_t* element_to_remove = (uint8_t*)p_list->items + type_size * index;
     uint16_t new_len = p_list->len - 1;
@@ -142,7 +139,7 @@ void Ral_remove(ArrayList* p_list, uint32_t index) {
     retains order.
     O(n)
 */
-void Ral_remove_retain_order(ArrayList* p_list, uint32_t index) {
+void Ral_remove_retain_order(Array_List* p_list, uint32_t index) {
     uint16_t type_size = p_list->type_size;
     uint8_t *element_to_remove = (uint8_t *)p_list->items + type_size * index;
     uint16_t new_len = p_list->len - 1;

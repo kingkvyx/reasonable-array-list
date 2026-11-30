@@ -1,6 +1,6 @@
 /*
-    compile and run with
-    `gcc example-usage.c -o "example-program"; ./example-program`
+    compile and run with:
+        gcc example-usage.c; ./a.exe
 */
 
 #define RAL_IMPLEMENTATION
@@ -10,11 +10,12 @@
 #include <math.h>
 
 int main(void) {
-    ArrayList list;
+    Array_List list;
     int value;
     int i;
 
     list = Ral_init(sizeof (int)); /* { } */
+    #define integer_array ((int*)list.items)
 
     value = 9;
     Ral_append(&list, &value); /* { 9 } */
@@ -23,8 +24,7 @@ int main(void) {
     value = 7;
     Ral_insert(&list, &value, 1); /* { 9, 7, 9 } */
 
-    #define integers ((int*)list.items)
-    printf("\n%d %d %d", integers[0], integers[1], integers[2]);
+    printf("\n%d %d %d", integer_array[0], integer_array[1], integer_array[2]);
 
     Ral_remove(&list, 0); /* { } */
 
@@ -41,5 +41,6 @@ int main(void) {
     /* free the list's memory allocations. we're not gonna use this ArrayList anymore */
     Ral_deinit(&list);
 
+    printf("\n\n");
     return 0;
 }
