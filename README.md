@@ -15,7 +15,15 @@ because this is a header-only library, you need to define `RAL_IMPLEMENTATION` i
 #include "ral.h"
 ```
 
-look at example-usage.c to see more.
+call Ral_init to get a list you can start using.  
+it's recommended to define a macro to access the array more conveniently.  
+
+```C
+list = Ral_init(sizeof (int));
+#define integer_array ((int*)list.items)
+```
+
+look at example-usage.c to see how each function is used.
 
 
 
