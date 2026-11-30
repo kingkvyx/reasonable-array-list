@@ -4,7 +4,7 @@
 */
 
 #define RAL_IMPLEMENTATION
-#include "array-list.h"
+#include "ral.h"
 #include <stdio.h>
 #include <math.h>
 

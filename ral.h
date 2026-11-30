@@ -30,7 +30,7 @@
 #include <string.h>
 
 typedef struct {
-    void *items;
+    void* items;
     uint32_t len;
     uint16_t type_size;
     uint8_t capacity; /* the log2 of the number of allocated pages */
@@ -39,10 +39,10 @@ typedef struct {
 extern const uint32_t page_size;
 
 ArrayList Ral_init(uint16_t type_size);
-void Ral_deinit(ArrayList *list);
-void Ral_append(ArrayList *list, void *value);
-void Ral_insert(ArrayList *list, void *value, uint32_t index);
-void Ral_remove(ArrayList *list, uint32_t index);
+void Ral_deinit(ArrayList* p_list);
+void Ral_append(ArrayList* p_list, void* value);
+void Ral_insert(ArrayList* p_list, void* value, uint32_t index);
+void Ral_remove(ArrayList* p_list, uint32_t index);
 void Ral_remove_retain_order(ArrayList *list, uint32_t index);
 
 #ifdef RAL_IMPLEMENTATION
