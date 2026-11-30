@@ -1,9 +1,11 @@
  /*
         things to consider
-    it would probably be more performant to pass the ArrayList to functions by value
-    make this a header-only library
-    github.com/nothings/stb/blob/master/docs/stb_howto.txt
-    consider changing naming conventions again. mainly types (ArrayList -> Array_List)
+    make this a header-only library.
+    github.com/nothings/stb/blob/master/docs/stb_howto.txt.
+    consider changing naming conventions again. mainly types (ArrayList -> Array_List).
+    it would probably be more performant to pass the ArrayList to functions by value.
+    callbacks for when reallocations need to happen, in case the user's pointers would
+    be invalidated.
 
         for a less simple arraylist lib
     don't check capacity every time
