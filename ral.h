@@ -37,7 +37,7 @@ typedef struct {
     uint8_t capacity; /* the log2 of the number of allocated pages */
 } Array_List;
 
-extern const uint32_t page_size;
+extern const uint32_t ral__page_size;
 
 Array_List Ral_init(uint16_t type_size);
 void Ral_deinit(Array_List* p_list);
@@ -48,14 +48,14 @@ void Ral_remove_retain_order(Array_List* p_list, uint32_t index);
 
 #ifdef RAL_IMPLEMENTATION
 
-const uint32_t page_size = 4096;
+const uint32_t ral__page_size = 4096;
 
 /*
     create list
 */
 Array_List Ral_init(uint16_t type_size) {
     Array_List list;
-    list.items = malloc(page_size);
+    list.items = malloc(ral__page_size);
     list.len = 0;
     list.capacity = 0;
     list.type_size = type_size;
@@ -77,9 +77,9 @@ void Ral_deinit(Array_List* p_list) {
 
 void Ral__grow_if_full(Array_List* p_list) {
     Array_List list = *p_list;
-    if (list.len * list.type_size == page_size << list.capacity) {
-        void* new_memory = malloc(page_size << (list.capacity + 1));
-        memcpy(new_memory, list.items, page_size << list.capacity);
+    if (list.len * list.type_size == ral__page_size << list.capacity) {
+        void* new_memory = malloc(ral__page_size << (list.capacity + 1));
+        memcpy(new_memory, list.items, ral__page_size << list.capacity);
         free(list.items);
         p_list->items = new_memory;
         p_list->capacity++;
@@ -162,7 +162,7 @@ void Ral_remove_retain_order(Array_List* p_list, uint32_t index) {
 //void x(void) {
 //    int i;
 //    for (i = 0; i < 100; i++) {
-//        int remaining_capacity = ((page_size << list->capacity) / list->type_size) - list->len;
+//        int remaining_capacity = ((ral__page_size << list->capacity) / list->type_size) - list->len;
 //        int j;
 //        if (remaining_capacity == 0) {
 //            function_pointer_a();
