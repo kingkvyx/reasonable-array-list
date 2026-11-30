@@ -10,10 +10,11 @@ typedef struct {
     uint8_t capacity; /* the log2 of the number of allocated pages */
 } ArrayList;
 
-ArrayList arrayListInit(uint16_t type_size);
-void arrayListDeinit(ArrayList *list);
-void arrayListAppend(ArrayList *list, void *value);
-void arrayListRemove(ArrayList *list, uint16_t index);
-void arrayListRemoveRetainOrder(ArrayList *list, uint16_t index);
+ArrayList Array_list_init(uint16_t type_size);
+void Array_list_deinit(ArrayList *list);
+void Array_list_append(ArrayList *list, void *value);
+void Array_list_insert(ArrayList *list, void *value, uint32_t index);
+void Array_list_remove(ArrayList *list, uint32_t index);
+void Array_list_remove_retain_order(ArrayList *list, uint32_t index);
 
 #endif /* ARRAY_LIST_H_ */

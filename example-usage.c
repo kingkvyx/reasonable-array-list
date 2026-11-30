@@ -9,26 +9,33 @@
 int main(void) {
     ArrayList list;
     int value;
-    int retrieved_value;
     int i;
 
-    list = arrayListInit(sizeof (int)); /* { } */
+    list = Array_list_init(sizeof (int)); /* { } */
 
     value = 9;
-    arrayListAppend(&list, &value); /* { 9 } */
+    Array_list_append(&list, &value); /* { 9 } */
+    Array_list_append(&list, &value); /* { 9, 9 } */
 
-    #define integers ((int *)list.items)
-    retrieved_value = integers[0];
+    value = 7;
+    Array_list_insert(&list, &value, 1); /* { 9, 7, 9 } */
 
-    arrayListRemove(&list, 0); /* { } */
+    #define integers ((int*)list.items)
+    printf("%d %d %d\n", integers[0], integers[1], integers[2]);
+
+    Array_list_remove(&list, 0); /* { } */
+
+    /* reset list */
+    list.len = 0;
 
     /* use lots of memory (64 MiB) */
     for (i = 0; i < 10000000; i++) {
-        arrayListAppend(&list, &i);
-    }
+        Array_list_append(&list, &i);
+    } /* { 0, 1, 2, 3, 4, 5 ... } */
     printf("additional allocations: %d\n", list.capacity);
 
-    arrayListDeinit(&list);
+    /* free memory allocations. we're not gonna use this ArrayList anymore */
+    Array_list_deinit(&list);
 
     return 0;
 }

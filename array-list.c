@@ -1,3 +1,20 @@
+ /*
+        things to consider
+    it would probably be more performant to pass the ArrayList to functions by value
+    make this a header-only library
+    github.com/nothings/stb/blob/master/docs/stb_howto.txt
+    consider changing naming conventions again. mainly types (ArrayList -> Array_List)
+
+        for a less simple arraylist lib
+    don't check capacity every time
+    how to use custom allocators
+    consider using slices for the ptr and len
+        on second thought, probably don't do this
+    don't start with a page already allocated
+    make functions work with normal arrays / any array, not just managed ones?
+    make something that will automatically append/insert without branching the maximum number of times before using a branch
+ */
+
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,7 +23,7 @@
 
 uint32_t page_size = 4096;
 
-ArrayList arrayListInit(uint16_t type_size) {
+ArrayList Array_list_init(uint16_t type_size) {
     ArrayList list;
     list.items = malloc(page_size);
     list.len = 0;
@@ -16,19 +33,22 @@ ArrayList arrayListInit(uint16_t type_size) {
     return list;
 }
 
-void arrayListDeinit(ArrayList *list) {
-    free(list->items);
-    memset(list, 0, 16);
+void Array_list_deinit(ArrayList* p_list) {
+    free(p_list->items);
+
+    /* do stuff to prevent you from accidentally trying
+    to use an arraylist after it's been deinitialized */
+    memset(p_list, 0, 16);
 }
 
-void growIfFull(ArrayList *list) {
-    ArrayList list_v = *list;
-    if (list_v.len * list_v.type_size == page_size << list_v.capacity) {
-        void *new_memory = malloc(page_size << (list_v.capacity + 1));
-        memcpy(new_memory, list_v.items, page_size << list_v.capacity);
-        free(list_v.items);
-        list->items = new_memory;
-        list->capacity++;
+void Grow_if_full(ArrayList* p_list) {
+    ArrayList list = *p_list;
+    if (list.len * list.type_size == page_size << list.capacity) {
+        void* new_memory = malloc(page_size << (list.capacity + 1));
+        memcpy(new_memory, list.items, page_size << list.capacity);
+        free(list.items);
+        p_list->items = new_memory;
+        p_list->capacity++;
     }
 }
 
@@ -36,25 +56,34 @@ void growIfFull(ArrayList *list) {
     adds an element to the list.
     O(1)
 */
-void arrayListAppend(ArrayList *list, void *value) {
+void Array_list_append(ArrayList* p_list, void* value) {
     uint16_t type_size;
-    uint8_t *new_index;
-    type_size = list->type_size;
+    uint8_t* new_index;
+    type_size = p_list->type_size;
 
-    growIfFull(list);
+    Grow_if_full(p_list);
 
-    new_index = (uint8_t *)list->items + type_size * list->len;
+    new_index = (uint8_t*)p_list->items + type_size * p_list->len;
     memcpy(new_index, value, type_size);
 
-    list->len ++;
+    p_list->len ++;
 }
 
 /*
     adds an element into the list at the given index after moving succeeding elements forward
     O(n)
 */
-void arrayListInsert(ArrayList *list, void *value, uint16_t index) {
-    /* TODO */
+void Array_list_insert(ArrayList* p_list, void* value, uint32_t index) {
+    uint16_t type_size = p_list->type_size;
+    uint8_t *insertion_point;
+
+    Grow_if_full(p_list);
+
+    insertion_point = (uint8_t*)p_list->items + type_size * index;
+    memmove(insertion_point + type_size, insertion_point, type_size * (p_list->len - index));
+    memcpy(insertion_point, value, type_size);
+
+    p_list->len--;
 }
 
 /*
@@ -62,15 +91,15 @@ void arrayListInsert(ArrayList *list, void *value, uint16_t index) {
     does not retain order.
     O(1)
 */
-void arrayListRemove(ArrayList *list, uint16_t index) {
-    uint16_t type_size = list->type_size;
-    uint8_t *element_to_remove = (uint8_t *)list->items + type_size * index;
-    uint16_t new_len = list->len - 1;
+void Array_list_remove(ArrayList* p_list, uint32_t index) {
+    uint16_t type_size = p_list->type_size;
+    uint8_t* element_to_remove = (uint8_t*)p_list->items + type_size * index;
+    uint16_t new_len = p_list->len - 1;
 
-    uint8_t *last_element = (uint8_t *)list->items + type_size * new_len;
+    uint8_t *last_element = (uint8_t*)p_list->items + type_size * new_len;
     memcpy(element_to_remove, last_element, type_size);
 
-    list->len = new_len;
+    p_list->len = new_len;
 }
 
 /*
@@ -78,12 +107,36 @@ void arrayListRemove(ArrayList *list, uint16_t index) {
     retains order.
     O(n)
 */
-void arrayListRemoveRetainOrder(ArrayList *list, uint16_t index) {
-    uint16_t type_size = list->type_size;
-    uint8_t *element_to_remove = (uint8_t *)list->items + type_size * index;
-    uint16_t new_len = list->len - 1;
+void Array_list_remove_retain_order(ArrayList* p_list, uint32_t index) {
+    uint16_t type_size = p_list->type_size;
+    uint8_t *element_to_remove = (uint8_t *)p_list->items + type_size * index;
+    uint16_t new_len = p_list->len - 1;
 
-    memcpy(element_to_remove, element_to_remove + type_size, type_size * (new_len - index));
+    memmove(element_to_remove, element_to_remove + type_size, type_size * (new_len - index));
 
-    list->len = new_len;
+    p_list->len = new_len;
 }
+
+
+//void functionA(void) {
+//    thingWithChecking();
+//}
+//
+//void functionB(void) {
+//    thingWithoutChecking();
+//}
+//
+//void x(void) {
+//    int i;
+//    for (i = 0; i < 100; i++) {
+//        int remaining_capacity = ((page_size << list->capacity) / list->type_size) - list->len;
+//        int j;
+//        if (remaining_capacity == 0) {
+//            function_pointer_a();
+//        } else {
+//            for (j = 0; j < remaining_capacity; j++) {
+//                function_pointer_b();
+//            }
+//        }
+//    }
+//}
