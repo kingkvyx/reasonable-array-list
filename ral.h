@@ -1,6 +1,11 @@
  /*
-        things to consider (for the developer)
+    ===============
+    DEVELOPER NOTES
+    ===============
+
+        things to consider
     github.com/nothings/stb/blob/master/docs/stb_howto.txt.
+    append values passed by value instead of by pointer?
     it would probably be more performant to pass the Array_List to functions by value.
     callbacks for when reallocations need to happen, in case the user's pointers would
     be invalidated.
@@ -102,7 +107,7 @@ void Ral_append(Array_List* p_list, void* value) {
     new_index = (uint8_t*)p_list->items + type_size * p_list->len;
     memcpy(new_index, value, type_size);
 
-    p_list->len ++;
+    p_list->len++;
 }
 
 /*
@@ -110,16 +115,16 @@ void Ral_append(Array_List* p_list, void* value) {
     O(n)
 */
 void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
-    uint16_t type_size = p_list->type_size;
-    uint8_t *insertion_point;
+    Array_List list = *p_list;
+    uint8_t* insertion_point;
 
     Ral__grow_if_full(p_list);
 
-    insertion_point = (uint8_t*)p_list->items + type_size * index;
-    memmove(insertion_point + type_size, insertion_point, type_size * (p_list->len - index));
-    memcpy(insertion_point, value, type_size);
+    insertion_point = (uint8_t*)list.items + list.type_size * index;
+    memmove(insertion_point + list.type_size, insertion_point, list.type_size * (list.len - index));
+    memcpy(insertion_point, value, list.type_size);
 
-    p_list->len--;
+    p_list->len++;
 }
 
 /*
@@ -128,14 +133,13 @@ void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
     O(1)
 */
 void Ral_remove(Array_List* p_list, uint32_t index) {
-    uint16_t type_size = p_list->type_size;
-    uint8_t* element_to_remove = (uint8_t*)p_list->items + type_size * index;
-    uint16_t new_len = p_list->len - 1;
+    Array_List list = *p_list;
+    uint8_t* element_to_remove = (uint8_t*)list.items + list.type_size * index;
 
-    uint8_t *last_element = (uint8_t*)p_list->items + type_size * new_len;
-    memcpy(element_to_remove, last_element, type_size);
+    uint8_t* last_element = (uint8_t*)list.items + list.type_size * (list.len - 1);
+    memcpy(element_to_remove, last_element, list.type_size);
 
-    p_list->len = new_len;
+    p_list->len--;
 }
 
 /*
@@ -144,36 +148,37 @@ void Ral_remove(Array_List* p_list, uint32_t index) {
     O(n)
 */
 void Ral_remove_retain_order(Array_List* p_list, uint32_t index) {
-    uint16_t type_size = p_list->type_size;
-    uint8_t *element_to_remove = (uint8_t *)p_list->items + type_size * index;
-    uint16_t new_len = p_list->len - 1;
+    Array_List list = *p_list;
+    uint8_t* element_to_remove = (uint8_t*)list.items + list.type_size * index;
 
-    memmove(element_to_remove, element_to_remove + type_size, type_size * (new_len - index));
+    memmove(element_to_remove, element_to_remove + list.type_size, list.type_size * (list.len - 1 - index));
 
-    p_list->len = new_len;
+    p_list->len--;
 }
 
-//void functionA(void) {
-//    thingWithChecking();
-//}
-//
-//void functionB(void) {
-//    thingWithoutChecking();
-//}
-//
-//void x(void) {
-//    int i;
-//    for (i = 0; i < 100; i++) {
-//        int remaining_capacity = ((ral__page_size << list->capacity) / list->type_size) - list->len;
-//        int j;
-//        if (remaining_capacity == 0) {
-//            function_pointer_a();
-//        } else {
-//            for (j = 0; j < remaining_capacity; j++) {
-//                function_pointer_b();
-//            }
-//        }
-//    }
-//}
+/*
+void functionA(void) {
+    thingWithChecking();
+}
+
+void functionB(void) {
+    thingWithoutChecking();
+}
+
+void x(void) {
+    int i;
+    for (i = 0; i < 100; i++) {
+        int remaining_capacity = ((ral__page_size << list->capacity) / list->type_size) - list->len;
+        int j;
+        if (remaining_capacity == 0) {
+            function_pointer_a();
+        } else {
+            for (j = 0; j < remaining_capacity; j++) {
+                function_pointer_b();
+            }
+        }
+    }
+}
+*/
 
 #endif /* RAL_IMPLEMENTATION */
