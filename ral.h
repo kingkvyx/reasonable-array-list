@@ -9,8 +9,10 @@
         sense to associate them: you could use a *linked* list OR an *array* list.
         "dynamic array" is more commonly said. it's not wrong, but you don't intuit
         that linked list is an alternative.
-    consider renaming Ral_init to Ral_create
-    consider renaming Array_List.items to .array or .ptr
+    consider renaming Ral_init to Ral_create.
+    consider renaming Array_List.items to .array or .ptr.
+    should Ral_init take a pointer to the list instead of returning a value, to be
+    more inline with the other functions?
 
         things to consider for a less simple arraylist lib
     multithread-ready!
