@@ -43,7 +43,7 @@ void Ral_deinit(ArrayList* p_list);
 void Ral_append(ArrayList* p_list, void* value);
 void Ral_insert(ArrayList* p_list, void* value, uint32_t index);
 void Ral_remove(ArrayList* p_list, uint32_t index);
-void Ral_remove_retain_order(ArrayList *list, uint32_t index);
+void Ral_remove_retain_order(ArrayList* p_list, uint32_t index);
 
 #ifdef RAL_IMPLEMENTATION
 
