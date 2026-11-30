@@ -20,11 +20,11 @@ look at example-usage.c to learn how to use the library.
 
 
 ## functions
-
-ArrayList Ral_init(uint16_t type_size)  
-void Ral_deinit(ArrayList* p_list)  
-void Ral_append(ArrayList* p_list, void *value)  
-void Ral_insert(ArrayList* p_list, void *value, uint32_t index)  
-void Ral_remove(ArrayList* p_list, uint32_t index)  
-void Ral_remove_retain_order(ArrayList *list, uint32_t index)  
-
+```C
+ArrayList Ral_init(uint16_t type_size);  
+void Ral_deinit(ArrayList* p_list);  
+void Ral_append(ArrayList* p_list, void *value);  
+void Ral_insert(ArrayList* p_list, void *value, uint32_t index);  
+void Ral_remove(ArrayList* p_list, uint32_t index);  
+void Ral_remove_retain_order(ArrayList *list, uint32_t index);  
+```
