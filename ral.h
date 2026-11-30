@@ -23,8 +23,8 @@
     make something that will automatically append/insert without branching the maximum number of times before using a branch
  */
 
-#ifndef ARRAY_LIST_H_
-#define ARRAY_LIST_H_
+#ifndef RAL_H_
+#define RAL_H_
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -45,6 +45,8 @@ void Ral_append(Array_List* p_list, void* value);
 void Ral_insert(Array_List* p_list, void* value, uint32_t index);
 void Ral_remove(Array_List* p_list, uint32_t index);
 void Ral_remove_retain_order(Array_List* p_list, uint32_t index);
+
+#endif /* RAL_H_ */
 
 #ifdef RAL_IMPLEMENTATION
 
@@ -175,5 +177,3 @@ void Ral_remove_retain_order(Array_List* p_list, uint32_t index) {
 //}
 
 #endif /* RAL_IMPLEMENTATION */
-
-#endif /* ARRAY_LIST_H_ */
