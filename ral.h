@@ -11,8 +11,10 @@
         sense to associate them: you could use a *linked* list OR an *array* list.
         "dynamic array" is more commonly said. it's not wrong, but you don't intuit
         that linked list is an alternative.
+    consider renaming Ral_init to Ral_create
 
-        for a less simple arraylist lib
+        things to consider for a less simple arraylist lib
+    multithread-ready!
     don't check capacity every time
     how to use custom allocators
     consider using slices for the ptr and len

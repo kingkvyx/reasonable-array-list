@@ -5,6 +5,7 @@
 
 #define RAL_IMPLEMENTATION
 #include "ral.h"
+
 #include <stdio.h>
 #include <math.h>
 
