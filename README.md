@@ -31,7 +31,8 @@ look at example-usage.c to see how each function is used.
 ```C
 Array_List Ral_init(uint16_t type_size);  
 void Ral_deinit(Array_List* p_list);  
-void Ral_append(Array_List* p_list, void* value);  
+void Ral_append(Array_List* p_list, ...);
+void Ral_append_p(Array_List* p_list, void* value);  
 void Ral_insert(Array_List* p_list, void* value, uint32_t index);  
 void Ral_remove(Array_List* p_list, uint32_t index);  
 void Ral_remove_retain_order(Array_List* p_list, uint32_t index);  
