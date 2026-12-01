@@ -4,8 +4,8 @@
     ===============
 
         things to consider
+    variatic insert function
     github.com/nothings/stb/blob/master/docs/stb_howto.txt.
-    append values passed by value instead of by pointer?
     it would probably be more performant to pass the Array_List to functions by value.
     callbacks for when reallocations need to happen, in case the user's pointers would
     be invalidated.
@@ -15,7 +15,7 @@
         "dynamic array" is more commonly said. it's not wrong, but you don't intuit
         that linked list is an alternative.
     consider renaming Ral_init to Ral_create.
-    consider renaming Array_List.items to .array or .ptr.
+    consider renaming Array_List.items to .array or .data or .memory or .ptr.
     should Ral_init take a pointer to the list instead of returning a value, to be
     more inline with the other functions?
 
@@ -34,6 +34,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 typedef struct {
     void* items;
@@ -46,7 +47,8 @@ extern const uint32_t ral__page_size;
 
 Array_List Ral_init(uint16_t type_size);
 void Ral_deinit(Array_List* p_list);
-void Ral_append(Array_List* p_list, void* value);
+void Ral_append(Array_List* p_list, ...);
+void Ral_append_p(Array_List* p_list, void* value);
 void Ral_insert(Array_List* p_list, void* value, uint32_t index);
 void Ral_remove(Array_List* p_list, uint32_t index);
 void Ral_remove_retain_order(Array_List* p_list, uint32_t index);
@@ -94,31 +96,63 @@ void Ral__grow_if_full(Array_List* p_list) {
 }
 
 /*
+    append
     adds an element to the list.
     O(1)
+
+    there are two versions of the append function: Ral_append and Ral_append_p.
+    Ral_append_p requires values passed by reference. Ral_append lets you pass
+    values directly, which is often more convenient, but it is 50 instructions
+    instead of 15, and should be around 1.4x slower in practice.
+
 */
-void Ral_append(Array_List* p_list, void* value) {
-    uint16_t type_size;
-    uint8_t* new_index;
-    type_size = p_list->type_size;
+void Ral_append(Array_List* p_list, ...) { /* variatic function, so we can pass values of any size */
+    Array_List list;
+    void* new_index;
+    va_list args;
+    uint16_t i;
 
     Ral__grow_if_full(p_list);
+    list = *p_list;
 
-    new_index = (uint8_t*)p_list->items + type_size * p_list->len;
-    memcpy(new_index, value, type_size);
+    new_index = (uint8_t*)list.items + list.type_size * list.len;
+
+    /* yar, black magic be here */
+    va_start(args, p_list);
+    /* you can't just get a specific size for some reason, so you have to get
+    it in 64-bit chunks */
+    #define RAL__SELF_PROMOTING_TYPE void*
+    for (i = 0; i < ((list.type_size - 1) / sizeof (SELF_PROMOTING_TYPE) + 1); i++) {
+        ((SELF_PROMOTING_TYPE*)new_index)[i] = va_arg(args, SELF_PROMOTING_TYPE);
+    }
+    va_end(args);
 
     p_list->len++;
 }
+void Ral_append_p(Array_List* p_list, void* value) {
+    Array_List list;
+    uint8_t* new_index;
+
+    Ral__grow_if_full(p_list);
+    list = *p_list;
+
+    new_index = (uint8_t*)list.items + list.type_size * list.len;
+    memcpy(new_index, value, list.type_size);
+
+    p_list->len++;
+}
+
 
 /*
     adds an element into the list at the given index after moving succeeding elements forward
     O(n)
 */
 void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
-    Array_List list = *p_list;
+    Array_List list;
     uint8_t* insertion_point;
 
     Ral__grow_if_full(p_list);
+    list = *p_list;
 
     insertion_point = (uint8_t*)list.items + list.type_size * index;
     memmove(insertion_point + list.type_size, insertion_point, list.type_size * (list.len - index));
