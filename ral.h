@@ -122,8 +122,8 @@ void Ral_append(Array_List* p_list, ...) { /* variatic function, so we can pass 
     /* you can't just get a specific size for some reason, so you have to get
     it in 64-bit chunks */
     #define RAL__SELF_PROMOTING_TYPE void*
-    for (i = 0; i < ((list.type_size - 1) / sizeof (SELF_PROMOTING_TYPE) + 1); i++) {
-        ((SELF_PROMOTING_TYPE*)new_index)[i] = va_arg(args, SELF_PROMOTING_TYPE);
+    for (i = 0; i < ((list.type_size - 1) / sizeof (RAL__SELF_PROMOTING_TYPE) + 1); i++) {
+        ((RAL__SELF_PROMOTING_TYPE*)new_index)[i] = va_arg(args, RAL__SELF_PROMOTING_TYPE);
     }
     va_end(args);
 

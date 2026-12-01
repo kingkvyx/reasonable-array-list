@@ -20,16 +20,15 @@ int main(void) {
     list = Ral_init(sizeof (int)); /* { } */
     #define integer_array ((int*)list.items)
 
+    Ral_append(&list, 3); /* { 3 } */
     value = 8;
-    Ral_append(&list, 3); /* { 8 } */
-    value = 9;
-    Ral_append(&list, 4); /* { 8, 9 } */
+    Ral_append_p(&list, &value); /* { 3, 8 } */
 
     value = 7;
-    Ral_insert(&list, &value, 1); /* { 8, 7, 9 } */
+    Ral_insert(&list, &value, 1); /* { 3, 7, 8 } */
     printf("\n%d %d %d", integer_array[0], integer_array[1], integer_array[2]);
 
-    Ral_remove(&list, 0); /* { 9, 7 } */
+    Ral_remove(&list, 0); /* { 8, 7 } */
     printf("\n%d %d", integer_array[0], integer_array[1]);
 
     /* reset list */
