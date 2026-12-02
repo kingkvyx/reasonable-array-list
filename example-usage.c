@@ -6,16 +6,14 @@
 #define RAL_IMPLEMENTATION
 #include "ral.h"
 
+#include <stdint.h>
 #include <stdio.h>
 #include <math.h>
-#include <x86intrin.h>
 
 int main(void) {
     Array_List list;
     int value;
     int i;
-	unsigned long timer_start;
-	unsigned long timer_end;
 
     list = Ral_init(sizeof (int)); /* { } */
     #define integer_array ((int*)list.items)
@@ -34,13 +32,9 @@ int main(void) {
     /* reset list */
     list.len = 0;
 
-    timer_start = __rdtsc();
-    /* use lots of memory (64 MiB) */
     for (i = 0; i < 10000000; i++) {
         Ral_append(&list, i);
     } /* { 0, 1, 2, 3, 4, 5 ... } */
-    timer_end = __rdtsc();
-    printf("\ncycles: %lu", timer_end - timer_start);
     printf("\nadditional allocations: %d", list.capacity);
     printf("\npages used: %d", (int)pow(2, list.capacity));
 

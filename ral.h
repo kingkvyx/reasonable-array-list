@@ -4,6 +4,10 @@
     ===============
 
         things to consider
+    ensure_capacity function
+        point being you can start indexing into the array immediately.
+        question is, what do we do about len? increase it? leave it?
+            there may be times we'd want to have high capacity but leave len the same for performance reasons.
     variatic insert function
     github.com/nothings/stb/blob/master/docs/stb_howto.txt.
     it would probably be more performant to pass the Array_List to functions by value.
