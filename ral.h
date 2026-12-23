@@ -3,7 +3,13 @@
     DEVELOPER NOTES
     ===============
 
-        things to consider
+    things to consider
+    ------------------
+    what if you insert into a place past len?
+    variatic functions don't know that 9 is an f32 instead of an s32
+    what can we do if we grow the array when >= capacity instead of == capacity?
+    #ifdef __OPTIMIZE__
+    adding error handling for when realloc() returns 0.
     ensure_capacity function
         point being you can start indexing into the array immediately.
         question is, what do we do about len? increase it? leave it?
@@ -18,12 +24,13 @@
         sense to associate them: you could use a *linked* list OR an *array* list.
         "dynamic array" is more commonly said. it's not wrong, but you don't intuit
         that linked list is an alternative.
-    consider renaming Ral_init to Ral_create.
-    consider renaming Array_List.items to .array or .data or .memory or .ptr.
+    consider renaming Ral_init
     should Ral_init take a pointer to the list instead of returning a value, to be
     more inline with the other functions?
+    consider renaming Array_List.array to .memory or .ptr.
 
-        things to consider for a less simple arraylist lib
+    things to consider for a less simple arraylist lib
+    --------------------------------------------------
     multithread-ready!
     don't check capacity every time
     how to use custom allocators
@@ -41,13 +48,11 @@
 #include <stdarg.h>
 
 typedef struct {
-    void* items;
+    void* array;
     uint32_t len;
     uint16_t type_size;
     uint8_t capacity; /* the log2 of the number of allocated pages */
 } Array_List;
-
-extern const uint32_t ral__page_size;
 
 Array_List Ral_init(uint16_t type_size);
 void Ral_deinit(Array_List* p_list);
@@ -61,14 +66,14 @@ void Ral_remove_retain_order(Array_List* p_list, uint32_t index);
 
 #ifdef RAL_IMPLEMENTATION
 
-const uint32_t ral__page_size = 4096;
+const uint32_t ral__page_size = 4096; // you can safely change this to any number greater than zero
 
 /*
     create list
 */
 Array_List Ral_init(uint16_t type_size) {
     Array_List list;
-    list.items = malloc(ral__page_size);
+    list.array = malloc(ral__page_size);
     list.len = 0;
     list.capacity = 0;
     list.type_size = type_size;
@@ -81,22 +86,22 @@ Array_List Ral_init(uint16_t type_size) {
     do not use that list afterwards unless you use Ral_init first
 */
 void Ral_deinit(Array_List* p_list) {
-    free(p_list->items);
+    free(p_list->array);
 
     /* do stuff to prevent you from accidentally trying
-    to use an arraylist after it's been deinitialized */
-    memset(p_list, 0, 16);
+    to use an Array_List after it's been deinitialized */
+    p_list->array = 0;
+    p_list->len = 0;
+    p_list->capacity = 255;
+    p_list->type_size = 0;
 }
 
 void Ral__grow_if_full(Array_List* p_list) {
     Array_List list = *p_list;
-    if (list.len * list.type_size == ral__page_size << list.capacity) {
-        void* new_memory = malloc(ral__page_size << (list.capacity + 1));
-        memcpy(new_memory, list.items, ral__page_size << list.capacity);
-        free(list.items);
-        p_list->items = new_memory;
-        p_list->capacity++;
-    }
+    if (list.len * list.type_size != ral__page_size << list.capacity) return;
+
+    p_list->array = realloc(list.array, ral__page_size << (list.capacity + 1));
+    p_list->capacity++;
 }
 
 /*
@@ -119,7 +124,7 @@ void Ral_append(Array_List* p_list, ...) { /* variatic function, so we can pass 
     Ral__grow_if_full(p_list);
     list = *p_list;
 
-    new_index = (uint8_t*)list.items + list.type_size * list.len;
+    new_index = (uint8_t*)list.array + list.type_size * list.len;
 
     /* yar, black magic be here */
     va_start(args, p_list);
@@ -133,15 +138,15 @@ void Ral_append(Array_List* p_list, ...) { /* variatic function, so we can pass 
 
     p_list->len++;
 }
-void Ral_append_p(Array_List* p_list, void* value) {
+void Ral_append_p(Array_List* p_list, void* p_value) {
     Array_List list;
     uint8_t* new_index;
 
     Ral__grow_if_full(p_list);
     list = *p_list;
 
-    new_index = (uint8_t*)list.items + list.type_size * list.len;
-    memcpy(new_index, value, list.type_size);
+    new_index = (uint8_t*)list.array + list.type_size * list.len;
+    memcpy(new_index, p_value, list.type_size);
 
     p_list->len++;
 }
@@ -151,16 +156,16 @@ void Ral_append_p(Array_List* p_list, void* value) {
     adds an element into the list at the given index after moving succeeding elements forward
     O(n)
 */
-void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
+void Ral_insert(Array_List* p_list, void* p_value, uint32_t index) {
     Array_List list;
     uint8_t* insertion_point;
 
     Ral__grow_if_full(p_list);
     list = *p_list;
 
-    insertion_point = (uint8_t*)list.items + list.type_size * index;
+    insertion_point = (uint8_t*)list.array + list.type_size * index;
     memmove(insertion_point + list.type_size, insertion_point, list.type_size * (list.len - index));
-    memcpy(insertion_point, value, list.type_size);
+    memcpy(insertion_point, p_value, list.type_size);
 
     p_list->len++;
 }
@@ -172,9 +177,9 @@ void Ral_insert(Array_List* p_list, void* value, uint32_t index) {
 */
 void Ral_remove(Array_List* p_list, uint32_t index) {
     Array_List list = *p_list;
-    uint8_t* element_to_remove = (uint8_t*)list.items + list.type_size * index;
+    uint8_t* element_to_remove = (uint8_t*)list.array + list.type_size * index;
 
-    uint8_t* last_element = (uint8_t*)list.items + list.type_size * (list.len - 1);
+    uint8_t* last_element = (uint8_t*)list.array + list.type_size * (list.len - 1);
     memcpy(element_to_remove, last_element, list.type_size);
 
     p_list->len--;
@@ -187,7 +192,7 @@ void Ral_remove(Array_List* p_list, uint32_t index) {
 */
 void Ral_remove_retain_order(Array_List* p_list, uint32_t index) {
     Array_List list = *p_list;
-    uint8_t* element_to_remove = (uint8_t*)list.items + list.type_size * index;
+    uint8_t* element_to_remove = (uint8_t*)list.array + list.type_size * index;
 
     memmove(element_to_remove, element_to_remove + list.type_size, list.type_size * (list.len - 1 - index));
 

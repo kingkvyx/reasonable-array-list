@@ -1,6 +1,6 @@
 /*
-    compile and run with:
-        gcc example-usage.c; ./a.exe
+    compile with:
+        gcc example-usage.c
 */
 
 #define RAL_IMPLEMENTATION
@@ -16,7 +16,7 @@ int main(void) {
     int i;
 
     list = Ral_init(sizeof (int)); /* { } */
-    #define integer_array ((int*)list.items)
+    #define integer_array ((int*)list.array)
 
     Ral_append(&list, 3); /* { 3 } */
     value = 8;
@@ -32,11 +32,11 @@ int main(void) {
     /* reset list */
     list.len = 0;
 
-    for (i = 0; i < 10000000; i++) {
+    for (i = 0; i < 1000000; i++) {
         Ral_append(&list, i);
     } /* { 0, 1, 2, 3, 4, 5 ... } */
     printf("\nadditional allocations: %d", list.capacity);
-    printf("\npages used: %d", (int)pow(2, list.capacity));
+    printf("\nral pages used: %d", (int)pow(2, list.capacity));
 
     /* free the list's memory allocations. we're not gonna use this Array_List anymore */
     Ral_deinit(&list);
